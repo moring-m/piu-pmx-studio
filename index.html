@@ -4274,7 +4274,12 @@ addEventListener('resize', () => { screenMemo.dirty = true; });
 function sizeScreen() {
   const full = document.body.classList.contains('mode-ucs') || !!(studio && studio.flatScreen);
   const w = full ? 1920 : 1280, h = full ? 1080 : 720;
-  if (screenCv.width !== w) { screenCv.width = w; screenCv.height = h; screenMemo.dirty = true; screenMemo.bg = screenMemo.over = null; }
+  if (screenCv.width !== w) {
+    screenCv.width = w; screenCv.height = h; screenMemo.dirty = true; screenMemo.bg = screenMemo.over = null;
+    // (the GPU keeps a texture at the size it was first uploaded at — a bigger canvas no longer goes in, and
+    // the screen froze: the textures of this canvas let go, made again at the new size on their next use)
+    screenTex.dispose(); if (studio && studio.screenResized) studio.screenResized();
+  }
 }
 // the parts that only change with the settings, drawn once: the backdrop; the STAGE badge and the bottom line
 function screenLayers(W, H, L) {

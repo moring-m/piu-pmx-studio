@@ -56,6 +56,7 @@ export function createEditor(opts) {
       <button data-a="tool" class="ed-tog" title="노트 편집 / 발 편집">노트 편집</button>
       <button data-a="auto" class="ed-tog" title="발 편집 방식: 자동 = 발을 정하면 뒤 노트가 번갈아 다시 정해짐(다음 고정 노트까지), 수동 = 정한 노트만 바뀜">발: 자동</button>
       <button data-a="refill" title="고정하지 않은 노트의 발을 지금 자동으로 다시 정함">발 다시 정하기</button>
+      <button data-a="feetShow" class="ed-tog" title="노트 위의 발 배치 표시 (L/R · 고정 표시 · 겹발/즈레 연결선) 켜기/끄기">발 표시: 켬</button>
       <span class="ed-sep"></span>
       <button data-a="gimmick" title="BPM 기믹: 선택한 범위(없으면 지금 줄부터)의 스크롤 속도를 바꾸거나 정지를 넣음 — 블록 나누기와 BPM·Split 조정을 자동으로">기믹</button>
       <button data-a="aggregate" title="총 콤보">콤보</button>
@@ -458,8 +459,14 @@ export function createEditor(opts) {
   // lane's way — the judgement line fixed PADT from the top, every note placed by its time; no scroll
   // position of its own to drift from the clock), else the scrollbar's
   const viewTop = () => (follow && lay && lay.total ? rowY(gOfTime(lastNow)) - PADT : scrollEl.scrollTop);
+  // the feet on the notes (L / R, the fixed ring, the 겹발 / 즈레 lines): the 발 표시 switch (the same in the
+  // editor and the UCS editor alone)
+  let showFeet = true;
+  try { showFeet = localStorage.getItem('piuEdFeet') !== '0'; } catch {}
+  const feetShown = () => showFeet;
   function draw() {
     if (!lay) return;
+    if (!feetShown() && tool === 'foot') { tool = 'note'; sel = null; holdArm = null; syncBar(); }
     const W = scrollEl.clientWidth, H = scrollEl.clientHeight, dpr = devicePixelRatio || 1;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -538,21 +545,21 @@ export function createEditor(opts) {
         g2.strokeStyle = dark ? '#fff' : '#222'; g2.lineWidth = 1.2; g2.stroke();
       }
       const f = n.cell.foot;
-      if (f === 0 || f === 1) {
+      if (feetShown() && (f === 0 || f === 1)) {
         if (n.cell.fixed) { g2.beginPath(); g2.arc(p.x, p.y, s * 0.5, 0, Math.PI * 2); g2.strokeStyle = '#ffd000'; g2.lineWidth = 2.2; g2.stroke(); }
         g2.fillStyle = '#fff'; g2.font = `bold ${Math.max(9, Math.min(13, s * 0.42))}px system-ui,sans-serif`; g2.textAlign = 'center';
         g2.lineWidth = 3; g2.strokeStyle = '#000a'; g2.strokeText(f ? 'R' : 'L', p.x, p.y + 4); g2.fillText(f ? 'R' : 'L', p.x, p.y + 4);
       }
     }
     // 겹발 (same row, orange) / 즈레 (different rows, cyan) links
-    for (const pr of linkPairs()) {
+    if (feetShown()) for (const pr of linkPairs()) {
       if (Math.max(pr.a.g, pr.b.g) < g0 - 2 || Math.min(pr.a.g, pr.b.g) > g1 + 2) continue;
       const a = noteCenter(pr.a), b = noteCenter(pr.b);
       g2.strokeStyle = pr.a.g === pr.b.g ? '#ff9a1f' : '#2fe0ff'; g2.lineWidth = 4; g2.lineCap = 'round';
       g2.beginPath(); g2.moveTo(a.x, a.y); g2.lineTo(b.x, b.y); g2.stroke();
     }
     // 겹발 the automatic footing made (no link of yours): dashed
-    {
+    if (feetShown()) {
       const byId = new Map();
       for (const n of noteList) if (n.cell.autoB && !n.cell.link && n.g >= g0 - 2 && n.g <= g1 + 2) { if (!byId.has(n.cell.autoB)) byId.set(n.cell.autoB, []); byId.get(n.cell.autoB).push(n); }
       g2.setLineDash([5, 4]); g2.lineWidth = 3; g2.strokeStyle = '#ff9a1fcc';
@@ -1176,9 +1183,16 @@ export function createEditor(opts) {
     else if (a === 'redo') doRedo();
     else if (a === 'zin') zoom(1);
     else if (a === 'zout') zoom(-1);
-    else if (a === 'tool') { tool = tool === 'note' ? 'foot' : 'note'; sel = null; holdArm = null; syncBar(); draw();
+    else if (a === 'tool') { tool = tool === 'note' ? 'foot' : 'note'; sel = null; holdArm = null;
+      if (tool === 'foot' && !showFeet) { showFeet = true; try { localStorage.setItem('piuEdFeet', '1'); } catch {} }   // (editing feet: they're shown)
+      syncBar(); draw();
       opts.status(tool === 'foot' ? '발 편집: 클릭 = 발 바꾸기(고정) · 우클릭 = 고정 풀기 · 노트에서 노트로 끌기 = 겹발/즈레 연결 · 선 우클릭 = 연결 끊기' : '노트 편집: 클릭 = 탭 찍기/지우기 · 아래로 끌기 = 롱노트 · Shift+끌기 = 범위 선택 · 우클릭 = 메뉴'); }
     else if (a === 'auto') { autoFeet = !autoFeet; syncBar(); }
+    else if (a === 'feetShow') {   // (hidden: back to note editing — feet aren't edited unseen)
+      showFeet = !showFeet; try { localStorage.setItem('piuEdFeet', showFeet ? '1' : '0'); } catch {}
+      if (!showFeet && tool === 'foot') { tool = 'note'; sel = null; holdArm = null; }
+      syncBar(); draw();
+    }
     else if (a === 'refill') { edit(() => {}, { feet: false }); fillFeet(true); draw(); opts.status('고정하지 않은 노트의 발을 자동으로 다시 정했어요. "적용"을 눌러야 3D에 반영돼요.'); }
     else if (a === 'gimmick') gimmickDlg();
     else if (a === 'mute') {   // 노트 → 밟기 → 끔
@@ -1198,6 +1212,8 @@ export function createEditor(opts) {
     qa('tool').classList.toggle('on', tool === 'foot');
     qa('auto').textContent = autoFeet ? '발: 자동' : '발: 수동';
     qa('auto').classList.toggle('on', !autoFeet);
+    qa('feetShow').textContent = showFeet ? '발 표시: 켬' : '발 표시: 끔';
+    qa('feetShow').classList.toggle('on', !showFeet);
     qa('mute').textContent = tickMode === 'off' ? '박자음: 끔' : tickMode === 'press' ? '박자음: 밟기' : '박자음: 노트';
     qa('theme').textContent = dark ? '밝게' : '어둡게';
     qa('zoomVal').value = String(zoomI);

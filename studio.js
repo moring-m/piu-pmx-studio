@@ -901,6 +901,7 @@ export function createStudio(ctx) {
   }
   layoutMain();
   return { frame, layoutMain, get open() { return st.open; },
+    screenResized() { scr.tex.dispose(); },
     // (the chart screen is seen flat — the studio, or a 채보 뷰어 view: drawn at full size then)
     // (some view shows the 3D scene — the character: the studio, or a view that isn't 채보 뷰어)
     get modelSeen() {

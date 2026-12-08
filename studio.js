@@ -47,6 +47,20 @@ const DEFAULT_LAYOUTS = {
     { type: 'camera', preset: 'top', x: 0.5, y: 0.5, w: 0.5, h: 0.5 },
     { type: 'judge', x: 0.37, y: 0.38, w: 0.26, h: 0.24 } ] },
 };
+// the UCS editor alone (no character): the studio records the chart screen — these layouts, and only the
+// panels that don't need the character (the chart, the judgement and combo, the gauge)
+const UCS_LAYOUTS = {
+  '채보 뷰어 (화면 전체)': { bg: '#000000', panels: [
+    { type: 'chart', full: true, x: 0, y: 0, w: 1, h: 1, box: false } ] },
+  '채보 레인만': { bg: '#0b0e14', panels: [
+    { type: 'chart', x: 0, y: 0, w: 1, h: 1, box: false } ] },
+};
+const UCS_TYPES = ['chart', 'judge', 'gauge'];
+const isUcs = () => document.body.classList.contains('mode-ucs');
+// (each kind its own presets and its own last-used one)
+const LKEY = () => isUcs() ? 'piu-studio-layouts-ucs' : 'piu-studio-layouts';
+const CKEY = () => isUcs() ? 'piu-studio-current-ucs' : 'piu-studio-current';
+const DEFS = () => isUcs() ? UCS_LAYOUTS : DEFAULT_LAYOUTS;
 const TYPE_NAME = { camera: '카메라', chart: '채보 뷰어', judge: '판정·콤보', gauge: '게이지', foot: '발 배치', stats: '상태 그래프' };
 
 export function createStudio(ctx) {
@@ -300,8 +314,8 @@ export function createStudio(ctx) {
 
   // ---------- the recording studio ----------
   const st = {
-    open: false, layouts: { ...DEFAULT_LAYOUTS, ...LS.get('piu-studio-layouts', {}) },
-    layoutName: LS.get('piu-studio-current', '큰 카메라 + 채보 + 발 배치'),
+    open: false, layouts: { ...DEFS(), ...LS.get(LKEY(), {}) },
+    layoutName: LS.get(CKEY(), Object.keys(DEFS())[0]), kind: isUcs(),
     sel: -1, recording: false, cancel: false,
     out: { res: '1920x1080', fps: 60, codec: 'av1', quality: 'high', audio: true,
       tick: 'off', tickVol: 0.7, intro: true, introSec: 4, wait: 2, results: true, resultSec: 7,
@@ -311,7 +325,7 @@ export function createStudio(ctx) {
   // a layout as used here: camera panels each with a view (older saves had a preset only), and every
   // panel's display settings (hidden, opacity, background box, border; the chart: lanes only or the screen)
   function loadLayout(name) {
-    const L = JSON.parse(JSON.stringify(st.layouts[name] || DEFAULT_LAYOUTS['큰 카메라 + 채보 + 발 배치']));
+    const L = JSON.parse(JSON.stringify(st.layouts[name] || Object.values(DEFS())[0]));
     for (const p of L.panels) {
       if (p.type === 'camera' && !p.view) p.view = mkView(p.preset || 'rear');
       if (p.box === undefined) p.box = p.type !== 'judge' && p.type !== 'camera' && p.type !== 'gauge';
@@ -535,19 +549,19 @@ export function createStudio(ctx) {
   for (const k of ['res', 'fps', 'codec', 'quality']) S(k).onchange = () => { st.out[k] = k === 'fps' ? +S(k).value : S(k).value; LS.set('piu-studio-out', st.out); sizeStage(); };
   S('audio').onchange = () => { st.out.audio = S('audio').checked; LS.set('piu-studio-out', st.out); };
   S('bg').oninput = () => { layout.bg = S('bg').value; };
-  S('layout').onchange = () => { st.layoutName = S('layout').value; layout = loadLayout(st.layoutName); st.sel = -1; LS.set('piu-studio-current', st.layoutName); syncOutUI(); refreshList(); };
+  S('layout').onchange = () => { st.layoutName = S('layout').value; layout = loadLayout(st.layoutName); st.sel = -1; LS.set(CKEY(), st.layoutName); syncOutUI(); refreshList(); };
   S('saveLayout').onclick = () => {
     const name = prompt('배치 프리셋 이름', st.layoutName); if (!name) return;
     st.layouts[name] = JSON.parse(JSON.stringify(layout)); st.layoutName = name;
-    const mine = LS.get('piu-studio-layouts', {}); mine[name] = st.layouts[name]; LS.set('piu-studio-layouts', mine); LS.set('piu-studio-current', name);
+    const mine = LS.get(LKEY(), {}); mine[name] = st.layouts[name]; LS.set(LKEY(), mine); LS.set(CKEY(), name);
     refreshLayoutSelect(); ctx.status(`배치 프리셋을 저장했어요: ${name}`);
   };
   S('delLayout').onclick = () => {
-    const mine = LS.get('piu-studio-layouts', {});
+    const mine = LS.get(LKEY(), {});
     if (!mine[st.layoutName]) { ctx.status('기본 배치는 지울 수 없어요.'); return; }
     if (!confirm(`배치 "${st.layoutName}"을(를) 지울까요?`)) return;
-    delete mine[st.layoutName]; LS.set('piu-studio-layouts', mine);
-    st.layouts = { ...DEFAULT_LAYOUTS, ...mine }; st.layoutName = Object.keys(st.layouts)[0];
+    delete mine[st.layoutName]; LS.set(LKEY(), mine);
+    st.layouts = { ...DEFS(), ...mine }; st.layoutName = Object.keys(st.layouts)[0];
     layout = loadLayout(st.layoutName); refreshLayoutSelect(); refreshList();
   };
   root.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
@@ -687,6 +701,16 @@ export function createStudio(ctx) {
     }
   }
   function open() {
+    // (the UCS editor alone or not: its own presets; the panels and tools that need the character hidden)
+    if (st.kind !== isUcs()) {
+      st.kind = isUcs(); st.layouts = { ...DEFS(), ...LS.get(LKEY(), {}) };
+      st.layoutName = LS.get(CKEY(), Object.keys(st.layouts)[0]);
+      if (!st.layouts[st.layoutName]) st.layoutName = Object.keys(st.layouts)[0];
+      layout = loadLayout(st.layoutName); st.sel = -1;
+    }
+    root.querySelectorAll('[data-add]').forEach(b => { b.style.display = st.kind && !UCS_TYPES.includes(b.dataset.add) ? 'none' : ''; });
+    S('mode').style.display = st.kind ? 'none' : '';
+    if (st.kind) { st.mode = 'arrange'; S('mode').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.m === 'arrange')); }
     st.open = true; root.hidden = false; refreshLayoutSelect(); syncOutUI(); refreshList(); sizeStage(false);
     S('t1').placeholder = (ctx.chartEnd() || 0).toFixed(1);
   }
@@ -876,7 +900,14 @@ export function createStudio(ctx) {
     return false;
   }
   layoutMain();
-  return { frame, layoutMain, get open() { return st.open; }, get recording() { return st.recording; }, openStudio: open, _st: st, _layout: () => layout };
+  return { frame, layoutMain, get open() { return st.open; },
+    // (the chart screen is seen flat — the studio, or a 채보 뷰어 view: drawn at full size then)
+    // (some view shows the 3D scene — the character: the studio, or a view that isn't 채보 뷰어)
+    get modelSeen() {
+      if (st.open) return layout.panels.some(p => !p.hidden && p.type === 'camera' && !isScreen(p.view));
+      return !isUcs() && (SPLITS[main.mode] || SPLITS['1']).some((_, i) => !isScreen(main.views[i]));
+    },
+    get flatScreen() { return st.open || (SPLITS[main.mode] || SPLITS['1']).some((_, i) => isScreen(main.views[i])); }, get recording() { return st.recording; }, openStudio: open, _st: st, _layout: () => layout };
 }
 
 // ---------- a small WebM (Matroska) writer for WebCodecs output ----------

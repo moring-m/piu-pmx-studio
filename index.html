@@ -398,7 +398,7 @@
   <section data-tab="file">
     <div class="card">
       <div class="card-h">불러온 파일</div>
-      <div class="file-row"><span class="fi"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></span><div><small>모델</small><span id="modelName" class="fname">없음</span></div><button id="modelClear" class="icon-btn sm" title="모델 지우기"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="file-row no-ucs"><span class="fi"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></span><div><small>모델</small><span id="modelName" class="fname">없음</span></div><button id="modelClear" class="icon-btn sm" title="모델 지우기"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="file-row"><span class="fi"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span><div><small>음악</small><span id="audioName" class="fname">없음</span></div><button id="audioClear" class="icon-btn sm" title="음악 지우기"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="file-row"><span class="fi"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M3 15h18M8 5v14M16 5v14"/></svg></span><div><small>배경 영상</small><span id="bgaName" class="fname">없음</span></div><button id="bgaClear" class="icon-btn sm" title="영상 지우기"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     </div>
@@ -425,16 +425,17 @@
       <div class="field"><span>배속 방식</span><select id="speedMode"><option value="fixed">고정 배속</option><option value="av">AV (Auto Velocity)</option></select></div>
       <div class="sl" id="speedFixedRow"><span class="lab">채보 배속 · <span id="speedVal">2.0</span>x</span><input type="range" id="speed" min="0.5" max="6" step="0.5" value="2"></div>
       <div class="field" id="speedAvRow" hidden title="배속 = AV ÷ 채보의 BPM (가장 오래 쓰인 BPM)"><span>AV</span><span class="unit"><input type="number" id="avValue" min="100" max="1500" step="10" value="630"> <small id="avInfo"></small></span></div>
-      <div class="sl"><span class="lab" title="MMD 1단위 = N cm (기본 10.5)">모델 스케일 · <span id="spaceVal"></span>cm</span><input type="range" id="spacing" min="5" max="12" step="0.1" value="10.5"></div>
-      <div class="sl"><span class="lab">발 드는 높이</span><input type="range" id="lift" min="0" max="3" step="0.1" value="1" onchange="window.__rejudge && window.__rejudge()"></div>
+      <div class="sl no-ucs"><span class="lab" title="MMD 1단위 = N cm (기본 10.5)">모델 스케일 · <span id="spaceVal"></span>cm</span><input type="range" id="spacing" min="5" max="12" step="0.1" value="10.5"></div>
+      <div class="sl no-ucs"><span class="lab">발 드는 높이</span><input type="range" id="lift" min="0" max="3" step="0.1" value="1" onchange="window.__rejudge && window.__rejudge()"></div>
     </div>
     <div class="card">
       <div class="card-h">화면 요소</div>
-      <label class="opt"><span>판정 · 콤보<small>3D 화면 가운데</small></span><input type="checkbox" class="switch" id="showJudge" checked></label>
+      <div class="field no-ucs" title="시뮬레이션: 캐릭터 발이 실제로 발판을 밟은 타이밍으로 판정 · 항상 PERFECT: 모든 노트를 정확히 친 것으로"><span>판정 계산</span><select id="judgeMode"><option value="sim">발 시뮬레이션 결과</option><option value="perfect">항상 PERFECT</option></select></div>
+      <label class="opt no-ucs"><span>판정 · 콤보<small>3D 화면 가운데</small></span><input type="checkbox" class="switch" id="showJudge" checked></label>
       <label class="opt"><span>기체 화면 판정<small>기체의 채보 화면 위</small></span><input type="checkbox" class="switch" id="showJudgeCab" checked></label>
-      <label class="opt"><span>발 배치 창<small>위에서 본 발판과 발</small></span><input type="checkbox" class="switch" id="showFootView" checked></label>
-      <label class="opt"><span>상태 그래프<small>체력 · 힘 · 호흡</small></span><input type="checkbox" class="switch" id="showStats"></label>
-      <label class="opt"><span>기체 숨기기<small>발판과 손잡이만 남김</small></span><input type="checkbox" class="switch" id="hideCabinet"></label>
+      <label class="opt no-ucs"><span>발 배치 창<small>위에서 본 발판과 발</small></span><input type="checkbox" class="switch" id="showFootView" checked></label>
+      <label class="opt no-ucs"><span>상태 그래프<small>체력 · 힘 · 호흡</small></span><input type="checkbox" class="switch" id="showStats"></label>
+      <label class="opt no-ucs"><span>기체 숨기기<small>발판과 손잡이만 남김</small></span><input type="checkbox" class="switch" id="hideCabinet"></label>
     </div>
     <div class="card">
       <div class="card-h">채보 뷰어 배경</div>
@@ -2321,6 +2322,7 @@ const noteSig = () => notes.map(n => `${n.t.toFixed(3)}:${n.col}:${n.tEnd.toFixe
 // "적용" in the editor (and right after loading): the edited chart → notes → feet → footing / motion.
 // Fixed feet always hold; the rest comes from the AI (option) or stays as the editor has them.
 // Notes linked in the editor play with one foot; linked across rows they are a 즈레 run.
+let feetPending = null;   // (a chart applied in the UCS editor alone: its feet still to work out — {how})
 async function applyEditor({ ucs, name, mode: how }) {
   const { notes: n, nPanels, beats, bpm: mainBpm, beatMap } = parseUCS(ucs);
   notes = n; chartBeats = beats; chartBPM = mainBpm; chartBeatMap = beatMap; syncInfoUI();
@@ -2330,7 +2332,10 @@ async function applyEditor({ ucs, name, mode: how }) {
   lastUcsText = ucs; lastUcsTitle = name;
   let msg = `적용: ${name} (노트 ${notes.length}개) · ${nPanels === 10 ? '더블' : '싱글'}`;
   // (without server.py the AI runs in the browser: ai_feet.js)
-  const useAI = how === 'ai' && $('usePredict').checked && notes.some(x => !x.ed?.fixed);
+  // (the UCS editor alone: no AI and no footing — nothing shows the feet; worked out on leaving it, see setMode)
+  const ucsOnly = document.body.classList.contains('mode-ucs');
+  feetPending = ucsOnly ? { how } : null;
+  const useAI = !ucsOnly && how === 'ai' && $('usePredict').checked && notes.some(x => !x.ed?.fixed);
   if (useAI) {
     status(msg + '\nAI 발 배치 예측 중 (UCS → SSC)...');
     try { await predictFeet(ucs, name); msg += ' · 고정 안 된 발: AI'; }
@@ -2351,11 +2356,12 @@ async function applyEditor({ ucs, name, mode: how }) {
     if (new Set(list.map(x => x.t)).size > 1) list.forEach(x => { x.linkZ = id; });
   }
   try { localStorage.removeItem(editKey()); } catch {}
-  planFeet();
+  if (ucsOnly) scheduleJudge(); else planFeet();
   $('editCount').textContent = notes.filter(x => x.ed?.fixed).length;
   chartEnd = notes.length ? Math.max(...notes.map(x => x.tEnd)) + 2 : 0;
   updateDuration();
   springs.reset = true;
+  if (ucsOnly) { status(msg); return; }
   // the editor shows the feet that came out (on the notes that aren't fixed)
   editor.setFeet(notes.map(x => ({ key: `${x.b}:${x.r}:${x.col}`, foot: x.foot })));
   status(msg + '\n발 배치: ' + $('footMode').selectedOptions[0].textContent.replace(/^\d\. /, ''));
@@ -4259,22 +4265,56 @@ function laneHitAges(now) {
   } else for (const nt of notes) { if (nt.t > now) break; if (nt.col < n) out[nt.col] = Math.min(out[nt.col], now - Math.min(now, Math.max(nt.t, nt.tEnd > nt.t ? Math.min(now, nt.tEnd) : nt.t))); }
   return out;
 }
-function drawScreen(now) {
-  const g = screenCv.getContext('2d'), W = screenCv.width, H = screenCv.height;
-  if (hasBga && bga.readyState >= 2) {
-    if (!offline) {   // (offline, the frame's own time is sought before drawing — see stepAt)
-      const want = Math.max(0, rawTime());
-      if (Math.abs(bga.currentTime - want) > 0.25) bga.currentTime = want;
-      if (playing && bga.paused) bga.play().catch(() => {});
-      if (!playing && !bga.paused) bga.pause();
-      bga.playbackRate = rate;
-    }
-    g.drawImage(bga, 0, 0, W, H);
-  } else {
-    const grd = g.createLinearGradient(0, 0, 0, H);
-    grd.addColorStop(0, '#1a0f2e'); grd.addColorStop(1, '#05070c');
-    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+// The chart screen is costly to draw (a full-HD canvas, then uploaded as a texture), so: drawn at full size only
+// where it is seen flat (the UCS editor, the 채보 뷰어 view, the studio), 1280×720 where it is only the
+// cabinet's screen; and not drawn again while nothing on it changes (paused, same moment, no setting touched).
+const screenMemo = { key: '', dirty: true, bg: null, over: null };
+for (const ev of ['input', 'change']) document.addEventListener(ev, () => { screenMemo.dirty = true; }, true);
+addEventListener('resize', () => { screenMemo.dirty = true; });
+function sizeScreen() {
+  const full = document.body.classList.contains('mode-ucs') || !!(studio && studio.flatScreen);
+  const w = full ? 1920 : 1280, h = full ? 1080 : 720;
+  if (screenCv.width !== w) { screenCv.width = w; screenCv.height = h; screenMemo.dirty = true; screenMemo.bg = screenMemo.over = null; }
+}
+// the parts that only change with the settings, drawn once: the backdrop; the STAGE badge and the bottom line
+function screenLayers(W, H, L) {
+  const M = screenMemo, sn = Math.round(+$('cvStage').value || 0), ok = `${W}x${H}|${L.n}|${sn}`;
+  if (!M.bg || M.bg.ok !== `${W}x${H}`) {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#1a0f2e'); grd.addColorStop(1, '#05070c');
+    g.fillStyle = grd; g.fillRect(0, 0, W, H); c.ok = `${W}x${H}`; M.bg = c;
   }
+  if (!M.over || M.over.ok !== ok) {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    if (sn > 0) drawStageBadge(g, L.stage.cx, 0, L.stage.w, L.stage.h, sn);
+    drawFootLine(g, W / 2, L.foot.y, L.foot.h, 'PMX STUDIO');
+    // (only where it drew is copied each frame: the badge, the bottom strip)
+    const S = L.stage, F = L.foot, pad = S.h * 0.3, fy = Math.max(0, Math.floor(F.y - F.h));
+    c.rects = [[0, fy, W, Math.min(H, Math.ceil(F.y + F.h)) - fy]];
+    if (sn > 0) c.rects.push([Math.max(0, Math.floor(S.cx - S.w / 2 - pad)), 0, Math.ceil(S.w + 2 * pad), Math.ceil(S.h + pad)]);
+    c.ok = ok; M.over = c;
+  }
+  return M;
+}
+function drawScreen(now) {
+  sizeScreen();
+  const g = screenCv.getContext('2d'), W = screenCv.width, H = screenCv.height;
+  const bgaOn = hasBga && bga.readyState >= 2;
+  if (bgaOn && !offline) {   // (offline, the frame's own time is sought before drawing — see stepAt)
+    const want = Math.max(0, rawTime());
+    if (Math.abs(bga.currentTime - want) > 0.25) bga.currentTime = want;
+    if (playing && bga.paused) bga.play().catch(() => {});
+    if (!playing && !bga.paused) bga.pause();
+    bga.playbackRate = rate;
+  }
+  // (nothing changed since the last frame drawn: leave it, and the texture, as they are)
+  const key = `${now.toFixed(5)}|${W}|${notes.length}|${judge.ready}|${skin.ready}|${bgaOn}|${COLS.length}`;
+  // (a full gauge shimmers on its own clock, paused or not: drawn every frame then)
+  const gs = gaugeAt(now), gaugeLive = !!gs && gs.life >= gs.max - 1e-6;
+  if (!offline && !screenMemo.dirty && !gaugeLive && key === screenMemo.key && screenMemo.notes === notes && !(bgaOn && !bga.paused)) return;
+  screenMemo.key = key; screenMemo.notes = notes; screenMemo.dirty = false;
+  if (bgaOn) g.drawImage(bga, 0, 0, W, H);
+  else g.drawImage(screenLayers(W, H, chartLayout(W, H)).bg, 0, 0);
   const L = chartLayout(W, H), { n, lane, x0, top } = L;
   const pxb = lane * 0.98 * speedMul();   // px per beat (a beat = an arrow's height at 1×)
   const dim = 1 - (+$('cvBright').value) / 100;
@@ -4309,10 +4349,9 @@ function drawScreen(now) {
   // the hit effects over the step zone and the notes
   for (let c = 0; c < n; c++) skin.hit(g, c % 5, x0 + lane * c + lane / 2, top, ns, hitAges[c]);
   // the gauge across the top, over the chart
-  { const st = gaugeAt(now), G = L.gauge; if (st) drawGauge(g, G.x, G.y, G.w, G.h, st.life, st.max, life.t); }
+  { const G = L.gauge; if (gs) drawGauge(g, G.x, G.y, G.w, G.h, gs.life, gs.max, life.t); }
   // the STAGE badge and the line at the bottom
-  { const sn = Math.round(+$('cvStage').value || 0); if (sn > 0) drawStageBadge(g, L.stage.cx, 0, L.stage.w, L.stage.h, sn); }
-  drawFootLine(g, W / 2, L.foot.y, L.foot.h, 'PMX STUDIO');
+  { const ov = screenLayers(W, H, L).over; for (const [x, y, w, h] of ov.rects) g.drawImage(ov, x, y, w, h, x, y, w, h); }
   // the judgement and combo over the chart's middle, as on the machine
   if (judge.ready && $('showJudgeCab').checked) drawJudge(g, x0 + lane * n / 2, H * 0.5, (n === 10 ? 0.72 : 0.62) * W / 1024, judgeAt(now));
   screenTex.needsUpdate = true;
@@ -5100,6 +5139,18 @@ function scheduleJudge() {
   const job = ++judge.job;
   judge.ready = false; judge.events = [];
   if (!notes.length) return;
+  // (the UCS editor alone: always PERFECT — no character, no feet worked out)
+  if ($('judgeMode').value === 'perfect' || document.body.classList.contains('mode-ucs')) {   // (every note pressed right on time, every hold held through)
+    const onsets = COLS.map(() => []), spans = COLS.map(() => []), presses = [];
+    for (const n of notes) {
+      if (n.col >= COLS.length) continue;
+      onsets[n.col].push(n.t); spans[n.col].push([n.t, Math.max(n.t, n.tEnd)]);
+      presses.push({ c: n.col, t: n.t, x: COLS[n.col].x, z: COLS[n.col].z });
+    }
+    onsets.forEach(L => L.sort((a, b) => a - b)); spans.forEach(L => L.sort((a, b) => a[0] - b[0]));
+    finishJudge(onsets, spans, presses);
+    return;
+  }
   const dt = 1 / 240, t0 = Math.max(0, notes[0].t - 0.5), t1 = Math.max(...notes.map(n => n.tEnd)) + 0.4;
   const down = COLS.map(() => false), upAt = COLS.map(() => -1e9), onsets = COLS.map(() => []), spans = COLS.map(() => []);
   const A = new THREE.Vector3(), B = new THREE.Vector3(), on = new Set(), presses = [];
@@ -5222,20 +5273,36 @@ function judgeAt(now) {
 // (Pump It Up's colours: PERFECT blue, GREAT green, GOOD yellow, BAD purple, MISS red)
 const JUDGE_COL = { PERFECT: ['#e6f6ff', '#4fb4ff', '#1450d8'], GREAT: ['#eaffc8', '#7be04a', '#22a020'], GOOD: ['#fffbd0', '#ffd23a', '#e09000'],
   BAD: ['#f6dcff', '#c27cff', '#7a2ad0'], MISS: ['#ffd0d0', '#ff4a4a', '#b00010'] };
+// the judgement word, glow and all, drawn once per word and size (the glow — a shadow blur — is the costly part)
+const judgeWords = new Map();
+function judgeWord(j, s) {
+  const key = j + '|' + s.toFixed(3);
+  let c = judgeWords.get(key); if (c) return c;
+  const fs = 50 * s, pad = Math.ceil(14 * s * 1.6 + 7 * s);
+  c = document.createElement('canvas'); let g = c.getContext('2d');
+  g.font = `italic 900 ${fs}px "Arial Black", Impact, system-ui, sans-serif`;
+  c.width = Math.ceil(g.measureText(j).width + fs * 0.3 + 2 * pad); c.height = Math.ceil(fs * 1.25 + 2 * pad);
+  g = c.getContext('2d'); const cx = c.width / 2, cy = c.height / 2;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.font = `italic 900 ${fs}px "Arial Black", Impact, system-ui, sans-serif`;
+  const col = JUDGE_COL[j], grd = g.createLinearGradient(0, cy - fs / 2, 0, cy + fs / 2);
+  grd.addColorStop(0, col[0]); grd.addColorStop(0.5, col[1]); grd.addColorStop(1, col[2]);
+  g.shadowColor = col[1]; g.shadowBlur = 14 * s;
+  g.lineWidth = 7 * s; g.strokeStyle = '#120a06'; g.strokeText(j, cx, cy);
+  g.shadowBlur = 0; g.fillStyle = grd; g.fillText(j, cx, cy);
+  g.lineWidth = 1.2 * s; g.strokeStyle = 'rgba(255,255,255,.7)'; g.strokeText(j, cx, cy);
+  if (judgeWords.size > 60) judgeWords.clear();
+  judgeWords.set(key, c);
+  return c;
+}
 function drawJudge(g, cx, cy, s, st) {
   if (!st || st.age > 1.2) return;
   const pop = st.age < 0.07 ? 1.28 - 0.28 * (st.age / 0.07) : 1;
   const fade = st.age > 0.9 ? 1 - (st.age - 0.9) / 0.3 : 1;
   g.save(); g.globalAlpha = Math.max(0, fade); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  // the word
-  const fs = 50 * s * pop;
-  g.font = `italic 900 ${fs}px "Arial Black", Impact, system-ui, sans-serif`;
-  const col = JUDGE_COL[st.j], grd = g.createLinearGradient(0, cy - fs / 2, 0, cy + fs / 2);
-  grd.addColorStop(0, col[0]); grd.addColorStop(0.5, col[1]); grd.addColorStop(1, col[2]);
-  g.shadowColor = col[1]; g.shadowBlur = 14 * s;
-  g.lineWidth = 7 * s; g.strokeStyle = '#120a06'; g.strokeText(st.j, cx, cy);
-  g.shadowBlur = 0; g.fillStyle = grd; g.fillText(st.j, cx, cy);
-  g.lineWidth = 1.2 * s; g.strokeStyle = 'rgba(255,255,255,.7)'; g.strokeText(st.j, cx, cy);
+  // the word (its sprite, popping in)
+  const fs = 50 * s * pop, wd = judgeWord(st.j, s);
+  g.drawImage(wd, cx - wd.width * pop / 2, cy - wd.height * pop / 2, wd.width * pop, wd.height * pop);
   // EARLY / LATE
   if (st.el) {
     g.font = `italic 800 ${15 * s}px "Arial Black", system-ui, sans-serif`;
@@ -5300,6 +5367,8 @@ function drawCombo(now, force) {
 // often. Shown when playback runs past the chart's end having started before its first note (setting).
 const RS_COL = { PERFECT: '#4fb4ff', GREAT: '#7be04a', GOOD: '#ffd23a', BAD: '#c27cff', MISS: '#ff4a4a' };
 try { $('showResults').checked = localStorage.getItem('piu-results') !== '0'; } catch {}
+try { if (localStorage.getItem('piu-judge-mode') === 'perfect') $('judgeMode').value = 'perfect'; } catch {}
+$('judgeMode').addEventListener('change', () => { try { localStorage.setItem('piu-judge-mode', $('judgeMode').value); } catch {} scheduleJudge(); });
 for (const id of ['showJudge', 'showJudgeCab']) {
   try { $(id).checked = localStorage.getItem('piu-' + id) !== '0'; } catch {}
   $(id).addEventListener('change', () => { try { localStorage.setItem('piu-' + id, $(id).checked ? '1' : '0'); } catch {} });
@@ -5695,6 +5764,7 @@ syncSideBtn();
 // footing and the AI. Chosen on the start screen (or kept from last time), switched in the top bar.
 function setMode(m) {
   if (!['viewer', 'editor', 'ucs'].includes(m)) m = 'editor';
+  const wasUcs = document.body.classList.contains('mode-ucs');
   document.body.classList.toggle('mode-viewer', m === 'viewer');
   document.body.classList.toggle('mode-editor', m !== 'viewer');
   document.body.classList.toggle('mode-ucs', m === 'ucs');   // (the editor alone: the view shows the chart screen)
@@ -5705,6 +5775,11 @@ function setMode(m) {
   try { localStorage.setItem('piu-mode', m); } catch {}
   if (typeof syncEmpty === 'function') syncEmpty();
   resize();
+  // into the UCS editor alone: the judgement PERFECT; out of it: the feet (AI, footing) and the judgement as set
+  if (wasUcs !== (m === 'ucs') && typeof judge !== 'undefined' && notes.length) {
+    if (m !== 'ucs' && feetPending) { const { how } = feetPending; feetPending = null; applyEditor({ ucs: lastUcsText, name: lastUcsTitle, mode: how }); }
+    else scheduleJudge();
+  }
 }
 $('modeSeg').querySelectorAll('button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 {
@@ -5744,13 +5819,20 @@ function frame() {
   if (studio) studio.frame(now); else { fadeCabinet(); renderer.render(scene, camera); }
 }
 // one moment of the scene: the pose, the cabinet, the overlays (the render loop, and the recording frame by frame)
+// (no view shows the character — the UCS editor alone, or only 채보 뷰어 views: its pose and the hair / skirt
+// physics aren't worked out then — picked up afresh, physics reset, when it is seen again)
+let poseSkipped = false;
 function stepScene(now) {
-  poseModel(now);
-  lightPanels(now);
-  drawCombo(now);
+  const ucsOnly = document.body.classList.contains('mode-ucs') && !offline;
+  // (recording too: a studio layout without a camera panel — the UCS editor's — needs no pose)
+  if (studio ? !studio.modelSeen : ucsOnly) poseSkipped = true;
+  else {
+    if (poseSkipped) { poseSkipped = false; physicsReset = true; springs.reset = true; }
+    poseModel(now);
+  }
+  if (!ucsOnly) { lightPanels(now); drawCombo(now); }   // (the UCS editor alone: no cabinet, no 3D overlays)
   if (!offline) checkResults(now);
-  drawFootView(now);
-  drawStats(now);
+  if (!ucsOnly) { drawFootView(now); drawStats(now); }
   drawScreen(now);
 }
 // views and recording (studio.js): camera presets, the split view, the recording studio
@@ -6069,7 +6151,7 @@ function naturalnessChecks(t0, t1) {
   return { steps, toeOnDown, holdLetGo, hardCross, jackSplit, chordHandoff, heelOnUp, footVsBody, flow, yawPerStepDeg: +(yawSum / Math.max(1, steps) * 57.3).toFixed(1), examples: ex };
 }
 
-window.__viewer = { separateFeet, beatAt, screenCv, get physics() { return physics; }, life, get songEnd() { return songEnd; }, tiredness, exertionAt, comboAt, chartCenterPx, screenPoint, screenAt, get face() { return face; }, get faceMorphs() { return faceMorphs; }, get spreadState() { return spreadState; }, get footSize() { return footSize; }, toeLenGrid, get regrip() { return regrip; }, get breath() { return breath; }, staminaAt, get model() { return model; }, motionCheck, poseModel, get COLS() { return COLS; }, get spacing() { return spacing; }, get bones() { return bones; }, get notes() { return notes; }, get footEvents() { return footEvents; }, footAt, rawTime, get rest() { return rest; }, get restLegs() { return restLegs; }, footBall, wrongPress, footContacts, restFoot, get feet() { return [footL, footR]; }, heelLenGrid, moveCost, stepCandidates, bracketPos, camera, controls, bodyAt, bar, get armLen() { return armLen; } };
+window.__viewer = { separateFeet, beatAt, screenCv, drawScreen, renderer, scene, get physics() { return physics; }, life, get songEnd() { return songEnd; }, tiredness, exertionAt, comboAt, chartCenterPx, screenPoint, screenAt, get face() { return face; }, get faceMorphs() { return faceMorphs; }, get spreadState() { return spreadState; }, get footSize() { return footSize; }, toeLenGrid, get regrip() { return regrip; }, get breath() { return breath; }, staminaAt, get model() { return model; }, motionCheck, poseModel, get COLS() { return COLS; }, get spacing() { return spacing; }, get bones() { return bones; }, get notes() { return notes; }, get footEvents() { return footEvents; }, footAt, rawTime, get rest() { return rest; }, get restLegs() { return restLegs; }, footBall, wrongPress, footContacts, restFoot, get feet() { return [footL, footR]; }, heelLenGrid, moveCost, stepCandidates, bracketPos, camera, controls, bodyAt, bar, get armLen() { return armLen; } };
 </script>
 </body>
 </html>

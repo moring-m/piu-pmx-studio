@@ -54,6 +54,30 @@ function pieces(d, w, h) {
   }
   return out;
 }
+// only the arrow itself: the square cut round an arrow takes in bits of the arrows next to it on the sheet
+// (their corners reach into it) — every pixel not joined (8-connected, any alpha) to the biggest piece cleared
+function isolate(c) {
+  const w = c.width, h = c.height, g = c.getContext('2d'), d = g.getImageData(0, 0, w, h), p = d.data;
+  const lab = new Int32Array(w * h).fill(-1), sizes = [], st = [];
+  for (let s = 0; s < w * h; s++) {
+    if (lab[s] >= 0 || !p[s * 4 + 3]) continue;
+    const id = sizes.length; let n = 0; lab[s] = id; st.push(s);
+    while (st.length) {
+      const q = st.pop(), x = q % w, y = (q / w) | 0; n++;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+        const nb = Y * w + X; if (lab[nb] >= 0 || !p[nb * 4 + 3]) continue;
+        lab[nb] = id; st.push(nb);
+      }
+    }
+    sizes.push(n);
+  }
+  if (sizes.length < 2) return c;
+  const keep = sizes.indexOf(Math.max(...sizes));
+  for (let i = 0; i < w * h; i++) if (lab[i] >= 0 && lab[i] !== keep) p[i * 4 + 3] = 0;
+  g.putImageData(d, 0, 0);
+  return c;
+}
 function cut(src, x, y, w, h) {
   const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
   c.getContext('2d').drawImage(src, x, y, w, h, 0, 0, c.width, c.height);
@@ -82,6 +106,16 @@ function pale(src, k = 0.62) {
   g.putImageData(d, 0, 0);
   return c;
 }
+// the glow around a shape: its blur in blue-white, on a canvas larger by the blur (made with a shadow thrown
+// from off the canvas, which every browser draws — ctx.filter isn't everywhere)
+function glowOf(src) {
+  const B = Math.round(src.width * 0.25), c = document.createElement('canvas');
+  c.width = src.width + 4 * B; c.height = src.height + 4 * B;
+  const g = c.getContext('2d'), off = c.width * 2;
+  g.shadowColor = 'rgba(150,210,255,.9)'; g.shadowBlur = B; g.shadowOffsetX = off;
+  g.drawImage(src, 2 * B - off, 2 * B);
+  return c;
+}
 // the shape in white: every pixel nearly white (a trace of its colour), its alpha kept
 function whiten(src, keep = 0.1) {
   const c = cut(src, 0, 0, src.width, src.height), g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), p = d.data;
@@ -98,6 +132,7 @@ export const skin = {
   recept: [],    // [kind] gray
   lit: [],       // [kind] pale and light (the beat flash)
   white: [],     // [kind] the arrow's shape in white (the hit effect)
+  glow: [],      // [kind] its blue-white glow, blurred once here (a shadow blur every frame is costly)
   frameAt: t => ((Math.floor(t * 12) % FRAMES) + FRAMES) % FRAMES,
   tap(g, kind, cx, cy, size, frame = 0) {
     if (!this.ready) return false;
@@ -150,8 +185,10 @@ export const skin = {
     }
     g.restore();
     // the arrow in white over the step zone, a little larger
-    const s = size * (1.04 + 0.06 * (1 - u));
-    g.save(); g.globalAlpha = Math.min(1, a * 1.3); g.shadowColor = 'rgba(150,210,255,.9)'; g.shadowBlur = size * 0.25; g.drawImage(this.white[kind], cx - s / 2, cy - s / 2, s, s); g.restore();
+    const s = size * (1.04 + 0.06 * (1 - u)), gl = this.glow[kind], gs = s * gl.width / this.white[kind].width;
+    g.save(); g.globalAlpha = Math.min(1, a * 1.3);
+    g.drawImage(gl, cx - gs / 2, cy - gs / 2, gs, gs); g.drawImage(this.white[kind], cx - s / 2, cy - s / 2, s, s);
+    g.restore();
     return true;
   },
 };
@@ -175,7 +212,8 @@ export const skinReady = (async () => {
     }
     // the center is smaller than the arrows on the sheet: all cut at the arrows' size so they line up
     const S = Math.max(...boxes.map(b => b.s));
-    boxes.forEach(b => { const c = b.x + b.s / 2, d = b.y + b.s / 2; b.x = c - S / 2; b.y = d - S / 2; b.s = S; });
+    // (on whole pixels: a cut at a fraction of a pixel is resampled, smearing the edge)
+    boxes.forEach(b => { const c = b.x + b.s / 2, d = b.y + b.s / 2; b.x = Math.round(c - S / 2); b.y = Math.round(d - S / 2); b.s = Math.round(S); });
     // the hold columns: runs of solid pixels across the sheet
     const l0 = keyed(longIms[0]), LW = l0.c.width, LH = l0.c.height, colN = new Array(LW).fill(0);
     for (let x = 0; x < LW; x++) for (let y = 0; y < LH; y++) if (l0.d.data[(y * LW + x) * 4 + 3] > 128) colN[x]++;
@@ -193,13 +231,14 @@ export const skinReady = (async () => {
     }
     for (let f = 0; f < FRAMES; f++) {
       const t = f === 0 ? t0 : keyed(tapIms[f]), l = f === 0 ? l0 : keyed(longIms[f]);
-      skin.taps[f] = boxes.map(b => cut(t.c, b.x, b.y, b.s, b.s));
+      skin.taps[f] = boxes.map(b => isolate(cut(t.c, b.x, b.y, b.s, b.s)));
       skin.bodies[f] = runs.map(r => { const mid = (r.y0 + r.y1) / 2; return cut(l.c, r.x0, mid - 6, r.w, 12); });
       skin.tails[f] = runs.map(r => cut(l.c, r.x0, r.y1 - r.w + 1, r.w, r.w));
     }
     skin.recept = skin.taps[0].map(c => gray(c));
     skin.lit = skin.taps[0].map(c => pale(c));
     skin.white = skin.taps[0].map(c => whiten(c));
+    skin.glow = skin.white.map(c => glowOf(c));
     skin.ready = runs.length === 5 && boxes.every(Boolean);
     return skin.ready;
   } catch (e) { console.warn('note skin', e); return false; }

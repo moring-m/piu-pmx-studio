@@ -2133,12 +2133,20 @@ function eventPos(e, out) {
   return out;
 }
 
-// Ask the local server (server.py) to convert UCS -> SSC and predict feet.
+// Ask the local server (server.py) to convert UCS -> SSC and predict feet. Without the server (the
+// site, phones) the same predictor runs in the browser: ai_feet.js with the model in assets/ai/.
 async function predictFeet(text, name) {
-  const q = new URLSearchParams({ title: name, level: $('level').value, window: $('patWindow').value });
-  const res = await fetch('/predict?' + q, { method: 'POST', body: text });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || res.statusText);
+  if (serverOK === null) await (modelsReady ??= refreshModels());
+  let data;
+  if (serverOK === false) {
+    const ai = await import('./ai_feet.js');
+    data = await ai.predictUCS(text, { title: name, level: $('level').value, window: $('patWindow').value });
+  } else {
+    const q = new URLSearchParams({ title: name, level: $('level').value, window: $('patWindow').value });
+    const res = await fetch('/predict?' + q, { method: 'POST', body: text });
+    data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+  }
   const pred = data.notes;
   if (pred.length !== notes.length) throw new Error(`노트 수 불일치 (${pred.length} vs ${notes.length})`);
   // both lists are in chart order (row, then column)
@@ -2321,8 +2329,8 @@ async function applyEditor({ ucs, name, mode: how }) {
   notes.forEach(x => { x.ed = meta.get(`${x.b}:${x.r}:${x.col}`) || null; });
   lastUcsText = ucs; lastUcsTitle = name;
   let msg = `적용: ${name} (노트 ${notes.length}개) · ${nPanels === 10 ? '더블' : '싱글'}`;
-  const useAI = how === 'ai' && $('usePredict').checked && serverOK !== false && notes.some(x => !x.ed?.fixed);
-  if (how === 'ai' && serverOK === false && !document.body.classList.contains('mode-ucs')) msg += ' · AI 발 배치는 PC 프로그램(server.py)에서만 — 규칙으로 배치';
+  // (without server.py the AI runs in the browser: ai_feet.js)
+  const useAI = how === 'ai' && $('usePredict').checked && notes.some(x => !x.ed?.fixed);
   if (useAI) {
     status(msg + '\nAI 발 배치 예측 중 (UCS → SSC)...');
     try { await predictFeet(ucs, name); msg += ' · 고정 안 된 발: AI'; }
@@ -4811,17 +4819,25 @@ $('useLearned').addEventListener('change', () => {
   status($('useLearned').checked ? `학습 적용: 규칙 ${n}개 · ${changed}개 노트가 바뀜` : `학습 미적용 · ${changed}개 노트가 자동 배치로 돌아감`);
 });
 // ---------- Training data / model folder for the repository's predictor ----------
-// (whether server.py is here: the AI and the training data need it — not on a static host such as GitHub Pages)
+// (whether server.py is here: the training data and switching models need it — not on a static host such as
+// GitHub Pages, where the AI runs in the browser with the model exported to assets/ai/)
 var serverOK = null;   // (var: read by applyEditor, which may run before this line on a fast load)
+var modelsReady;       // (the first refreshModels: predictFeet waits for it to know where the AI runs)
 async function refreshModels() {
   try {
     const r = await (await fetch('/models')).json();
     serverOK = true;
     $('aiModel').innerHTML = r.models.map(m => `<option value="${m}">${m}${m === r.default ? ' (원본)' : ''}</option>`).join('');
     $('aiModel').value = r.current;
-  } catch { serverOK = false; $('aiModel').innerHTML = '<option>server.py 필요</option>'; }
+  } catch {
+    serverOK = false;
+    let name = '';
+    try { name = (await (await fetch('assets/ai/current.json')).json()).name; } catch {}
+    $('aiModel').innerHTML = `<option>${name ? name + ' (내장)' : '모델 없음'}</option>`;
+    $('aiModel').disabled = true;   // (switching models needs server.py)
+  }
 }
-refreshModels();
+modelsReady ??= refreshModels();
 $('aiModel').addEventListener('change', async () => {
   const name = $('aiModel').value;
   status(`AI 모델 바꾸는 중: ${name} ...`);

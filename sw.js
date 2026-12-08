@@ -1,7 +1,7 @@
 // The service worker of the installed app (PWA): the app's files kept so it opens offline. Same-origin files
 // network-first (an update shows at once when online; the kept copy when not), the pinned three.js from unpkg
 // cache-first (its URL names its version). The server's API (POST, /models) is never kept.
-const VERSION = 'pmx-v1';
+const VERSION = 'pmx-v2';
 const CORE = [
   './',
   'index.html',
@@ -11,6 +11,7 @@ const CORE = [
   'results_screen.js',
   'footing.js',
   'footing_basic.js',
+  'ai_feet.js',
   'manifest.webmanifest',
   'https://unpkg.com/three@0.160.0/build/three.module.js',
   'https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js',
@@ -20,6 +21,17 @@ const CORE = [
   'https://unpkg.com/three@0.160.0/examples/jsm/animation/MMDPhysics.js',
 
   'assets/tick.wav',
+  'assets/ai/current.json',
+  'assets/ai/test4/doubles-arrowlimbs_to_limb.txt',
+  'assets/ai/test4/doubles-arrows_to_limb.txt',
+  'assets/ai/test4/doubles-arrows_to_matchnext.txt',
+  'assets/ai/test4/doubles-arrows_to_matchprev.txt',
+  'assets/ai/test4/manifest.json',
+  'assets/ai/test4/singles-arrowlimbs_to_limb.txt',
+  'assets/ai/test4/singles-arrows_to_limb.txt',
+  'assets/ai/test4/singles-arrows_to_matchnext.txt',
+  'assets/ai/test4/singles-arrows_to_matchprev.txt',
+  'assets/ai/test4/user_patterns.json',
   'assets/icons/apple-touch-icon.png',
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',

@@ -1,0 +1,14 @@
+{
+ "name": "test4",
+ "user_patterns": true,
+ "files": {
+  "arrows_to_limb-singles": "singles-arrows_to_limb.txt",
+  "arrowlimbs_to_limb-singles": "singles-arrowlimbs_to_limb.txt",
+  "arrows_to_matchnext-singles": "singles-arrows_to_matchnext.txt",
+  "arrows_to_matchprev-singles": "singles-arrows_to_matchprev.txt",
+  "arrows_to_limb-doubles": "doubles-arrows_to_limb.txt",
+  "arrowlimbs_to_limb-doubles": "doubles-arrowlimbs_to_limb.txt",
+  "arrows_to_matchnext-doubles": "doubles-arrows_to_matchnext.txt",
+  "arrows_to_matchprev-doubles": "doubles-arrows_to_matchprev.txt"
+ }
+}

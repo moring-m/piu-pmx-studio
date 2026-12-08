@@ -1,0 +1,16 @@
+# Only the web app goes in this repository (GitHub Pages): everything is ignored except the listed files.
+# (the model, test charts, training data, the local server and tools stay on this PC)
+/*
+!/.gitignore
+!/index.html
+!/editor.js
+!/studio.js
+!/notes_skin.js
+!/results_screen.js
+!/footing.js
+!/footing_basic.js
+!/sw.js
+!/manifest.webmanifest
+!/.nojekyll
+!/CNAME
+!/assets/

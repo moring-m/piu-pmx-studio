@@ -200,7 +200,14 @@ export function createEditor(opts) {
     if (feet) fillFeet();
     markDirty(); syncBar(); draw();
   }
-  function markDirty() { dirty = true; qa('dirty').textContent = '● 적용 안 됨'; }
+  // (the UCS editor alone — the page's UCS mode: every edit applied at once, a moment after it — nothing heavy
+  // follows an apply there, no AI and no footing)
+  let autoT = 0;
+  const autoApplies = () => document.body.classList.contains('mode-ucs');
+  function markDirty() {
+    dirty = true; qa('dirty').textContent = '● 적용 안 됨';
+    if (autoApplies()) { clearTimeout(autoT); autoT = setTimeout(() => { if (dirty) apply(); }, 120); }
+  }
   const modeCols = m => (/double/i.test(m) ? 10 : 5);
 
   // ---------- feet ----------
@@ -1402,6 +1409,8 @@ export function createEditor(opts) {
       if (moved || playing) draw();   // (following, draw() places the chart by the clock)
     },
     redraw: draw,
+    // (into the UCS editor alone: what wasn't applied yet, applied now — from then on every edit is)
+    applyPending() { if (dirty && blocks.length) apply(); },
     // the viewer: a panel has just been pressed (박자음: 밟기)
     pressTick() { if (tickMode === 'press') click(false); },
     get tickMode() { return tickMode; },

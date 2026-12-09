@@ -96,6 +96,34 @@ export function createStudio(ctx) {
     scr.cam.updateProjectionMatrix();
     rend.render(scr.scene, scr.cam);
   }
+  // The chart screen alone in the main view (the UCS editor, or one 채보 뷰어 pane): copied onto a 2D canvas laid
+  // over the WebGL one instead — handing the full-HD canvas to WebGL every frame (a texture upload) held the
+  // page to ~25 fps where a 2D copy runs at the display's rate (as the studio's stage does). Redrawn only when
+  // the chart screen has new pixels or the view changed.
+  const flat = { cv: document.createElement('canvas'), key: '' };
+  flat.cv.id = 'flatView';
+  flat.cv.style.cssText = 'position:absolute;display:none;pointer-events:none;background:#000';
+  renderer.domElement.after(flat.cv);
+  function renderFlat(crop = null) {
+    const gl = renderer.domElement, src = ctx.canvases.chart, c = crop || { x: 0, y: 0, w: src.width, h: src.height };
+    const cw = gl.clientWidth, ch = gl.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    if (!cw || !ch) { hideFlat(); return; }   // (the view itself hidden — a phone upright, the editor shown)
+    const W = Math.round(cw * dpr), H = Math.round(ch * dpr);
+    const st = flat.cv.style;
+    if (st.display !== 'block') st.display = 'block';
+    if (st.left !== gl.style.left) st.left = gl.style.left;
+    if (st.top !== gl.style.top) st.top = gl.style.top;
+    if (st.width !== cw + 'px') { st.width = cw + 'px'; st.height = ch + 'px'; }
+    const key = `${ctx.screenTex.version}|${W}x${H}|${c.x},${c.y},${c.w},${c.h}|${src.width}`;
+    if (key === flat.key) return;
+    flat.key = key;
+    if (flat.cv.width !== W || flat.cv.height !== H) { flat.cv.width = W; flat.cv.height = H; }
+    const g = flat.cv.getContext('2d'), k = Math.min(W / c.w, H / c.h), dw = c.w * k, dh = c.h * k;
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(src, c.x, c.y, c.w, c.h, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  }
+  const hideFlat = () => { if (flat.cv.style.display !== 'none') { flat.cv.style.display = 'none'; flat.key = ''; } };
   const viewName = v => (v.preset ? presetById(v.preset).name : '자유') + (v.mod ? ' (조정)' : '');
   // the world ↔ view units
   const toWorld = (r, fx) => { const h = ctx.modelHeight(), c = ctx.padCenter(); return [c.x + fx + r[0] * h, r[1] * h, c.z + r[2] * h]; };
@@ -285,13 +313,11 @@ export function createStudio(ctx) {
     const panes = SPLITS[main.mode] || SPLITS['1'];
     const ucsOnly = document.body.classList.contains('mode-ucs');   // (the UCS editor alone: the chart screen, nothing else)
     controls.enabled = !ucsOnly && !isScreen(main.views[0]);   // (the first pane on the chart screen: no orbiting it unseen)
-    if (ucsOnly) {
-      const c = renderer.domElement; renderer.setScissorTest(false);
-      renderer.setViewport(0, 0, c.clientWidth, c.clientHeight); renderScreen(renderer, c.clientWidth / Math.max(1, c.clientHeight), ctx.crop.chart()); return;
-    }
+    if (ucsOnly) { renderFlat(ctx.crop.chart()); return; }
+    if (panes.length === 1 && isScreen(main.views[0])) { renderFlat(); return; }
+    hideFlat();
     if (panes.length === 1) {
       renderer.setScissorTest(false);
-      if (isScreen(main.views[0])) { const c = renderer.domElement; renderScreen(renderer, c.clientWidth / Math.max(1, c.clientHeight)); return; }
       viewFor(camera, main.views[0]); renderer.render(scene, camera); viewRestore();
       return;
     }

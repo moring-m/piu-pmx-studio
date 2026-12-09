@@ -66,7 +66,7 @@
   body.mode-viewer .ed-only { display:none !important; }
   /* the UCS editor alone: no model, no camera, no feet — the editor and the chart screen */
   body.mode-ucs .no-ucs, body.mode-ucs #viewBar, body.mode-ucs #footBox, body.mode-ucs #statBox, body.mode-ucs #combo,
-  body.mode-ucs #editor [data-a=auto], body.mode-ucs #editor [data-a=refill], body.mode-ucs #editor [data-a=applyMode] { display:none !important; }
+  body.mode-ucs #editor [data-a=auto], body.mode-ucs #editor [data-a=refill], body.mode-ucs #editor [data-a=applyMode], body.mode-ucs #editor .ed-applybar { display:none !important; }
   /* the UCS editor on a phone (body.phone, set by resize): the side panel over the view, the bars tight; upright, the
      editor fills the screen and the chart screen is swapped in by the 미리보기 button (body.ucs-preview) */
   #previewBtn, #toolsBtn { display:none; }
@@ -5781,6 +5781,7 @@ function setMode(m) {
   if (typeof syncEmpty === 'function') syncEmpty();
   resize();
   // into the UCS editor alone: the judgement PERFECT; out of it: the feet (AI, footing) and the judgement as set
+  if (m === 'ucs' && !wasUcs) editor.applyPending();   // (UCS mode applies every edit at once)
   if (wasUcs !== (m === 'ucs') && typeof judge !== 'undefined' && notes.length) {
     if (m !== 'ucs' && feetPending) { const { how } = feetPending; feetPending = null; applyEditor({ ucs: lastUcsText, name: lastUcsTitle, mode: how }); }
     else scheduleJudge();

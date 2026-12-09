@@ -1,7 +1,7 @@
 // The service worker of the installed app (PWA): the app's files kept so it opens offline. Same-origin files
 // network-first (an update shows at once when online; the kept copy when not), the pinned three.js from unpkg
 // cache-first (its URL names its version). The server's API (POST, /models) is never kept.
-const VERSION = 'pmx-v5';
+const VERSION = 'pmx-v6';
 const CORE = [
   './',
   'index.html',
